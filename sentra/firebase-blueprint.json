@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user safety profile, emergency details, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "fullName": { "type": "string", "description": "User full name." },
+        "email": { "type": "string", "description": "Optional contact email." },
+        "phoneNumber": { "type": "string", "description": "Optional user phone number." },
+        "photoUri": { "type": "string", "description": "Optional profile photo URI or URL." },
+        "emergencyInfo": { "type": "string", "description": "Optional medical or emergency notes." },
+        "preferredLanguage": { "type": "string", "description": "BCP-47 language tag (e.g., en-IN, hi-IN)." },
+        "customEmergencyMessage": { "type": "string", "description": "Custom SOS alert template." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether onboarding setup is finished." },
+        "voicePhrase": { "type": "string", "description": "Configured voice SOS trigger phrase." },
+        "voiceSosEnabled": { "type": "boolean", "description": "Whether voice-triggered SOS mode is enabled." },
+        "checkInReminderMinutes": { "type": "integer", "description": "Default safety check-in interval in minutes." },
+        "aiSpokenResponsesEnabled": { "type": "boolean", "description": "Whether Sentra AI reads replies aloud via TTS." },
+        "locationSharingEnabled": { "type": "boolean", "description": "Whether user opts into including location in SOS alerts." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "preferredLanguage",
+        "customEmergencyMessage",
+        "onboardingCompleted",
+        "voicePhrase",
+        "voiceSosEnabled",
+        "checkInReminderMinutes",
+        "aiSpokenResponsesEnabled",
+        "locationSharingEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrustedContact": {
+      "title": "TrustedContact",
+      "description": "User-configured trusted emergency contact.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Contact display name." },
+        "phoneNumber": { "type": "string", "description": "Contact phone number." },
+        "relationship": { "type": "string", "description": "Relationship label." },
+        "priority": { "type": "integer", "description": "1-based contact priority order." },
+        "email": { "type": "string", "description": "Optional email address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "name", "phoneNumber", "relationship", "priority", "createdAt", "updatedAt"]
+    },
+    "EmergencyIncident": {
+      "title": "EmergencyIncident",
+      "description": "Recorded emergency SOS incident with honest status lifecycle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "activationMethod": {
+          "type": "string",
+          "enum": ["MANUAL_HOLD", "VOICE_SOS", "CHECKIN_MISSED"],
+          "description": "How the SOS incident was triggered."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CREATED", "ALERT_PREPARED", "SHARED", "ACKNOWLEDGED", "RESOLVED", "CANCELLED"],
+          "description": "Current honest lifecycle status."
+        },
+        "locationStatus": {
+          "type": "string",
+          "enum": ["CAPTURED", "UNAVAILABLE", "PERMISSION_DENIED"],
+          "description": "Whether location was captured."
+        },
+        "latitude": { "type": "number", "description": "Optional GPS latitude." },
+        "longitude": { "type": "number", "description": "Optional GPS longitude." },
+        "accuracyMeters": { "type": "number", "description": "Optional GPS horizontal accuracy in meters." },
+        "readableAddress": { "type": "string", "description": "Optional geocoded street address." },
+        "emergencyMessage": { "type": "string", "description": "Generated emergency alert message." },
+        "shareLink": { "type": "string", "description": "Optional map share link." },
+        "notes": { "type": "string", "description": "Optional resolution or incident notes." },
+        "resolvedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when resolved/cancelled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "activationMethod",
+        "status",
+        "locationStatus",
+        "emergencyMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationAttempt": {
+      "title": "NotificationAttempt",
+      "description": "Per-contact notification dispatch status for an incident.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "incidentId": { "type": "string", "description": "Parent incident ID." },
+        "contactId": { "type": "string", "description": "Trusted contact document ID." },
+        "contactName": { "type": "string", "description": "Trusted contact display name." },
+        "contactPhone": { "type": "string", "description": "Trusted contact phone number." },
+        "channel": {
+          "type": "string",
+          "enum": ["SMS_COMPOSER", "SHARE_SHEET", "CALL_112", "LOCAL_QUEUE"],
+          "description": "Communication channel used."
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["PREPARED", "COMPOSER_OPENED", "SHARED", "UNCONFIRMED", "ACKNOWLEDGED", "FAILED"],
+          "description": "Honest per-contact notification status."
+        },
+        "detail": { "type": "string", "description": "Optional honest status detail." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "incidentId",
+        "contactId",
+        "contactName",
+        "contactPhone",
+        "channel",
+        "deliveryStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SafetyCheckIn": {
+      "title": "SafetyCheckIn",
+      "description": "User-configured safety check-in timer and status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Check-in context label (e.g., Late Night Commute)." },
+        "intervalMinutes": { "type": "integer", "description": "Configured duration in minutes." },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "CHECKED_IN", "MISSED", "CANCELLED"],
+          "description": "Current check-in status."
+        },
+        "dueAtMillis": { "type": "integer", "description": "Target epoch millis when check-in is due." },
+        "latitude": { "type": "number", "description": "Optional last known latitude." },
+        "longitude": { "type": "number", "description": "Optional last known longitude." },
+        "readableAddress": { "type": "string", "description": "Optional readable address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "title", "intervalMinutes", "status", "dueAtMillis", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user safety profile and preferences."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/TrustedContact" },
+      "description": "User-scoped trusted emergency contacts."
+    },
+    "/users/{userId}/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/EmergencyIncident" },
+      "description": "User-scoped SOS emergency incidents."
+    },
+    "/users/{userId}/incidents/{incidentId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/NotificationAttempt" },
+      "description": "Per-contact notification attempts for an SOS incident."
+    },
+    "/users/{userId}/checkins/{checkInId}": {
+      "schema": { "$ref": "#/entities/SafetyCheckIn" },
+      "description": "User-scoped safety check-ins."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Sentra",
+  "description": "Personal safety companion with one-tap SOS, voice-triggered alerts, trusted contacts, nearby police station discovery, and Gemini AI safety assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
